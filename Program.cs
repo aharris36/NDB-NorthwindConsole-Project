@@ -200,7 +200,33 @@ do
   }
   else if (choice == "7")
   {
-    //display products
+    var db = new DataContext();
+    Console.WriteLine("Would you like to include discontinued Products? Y/N");
+    choice = Console.ReadLine();
+    if (choice == "N")
+    {
+      foreach (var item in db.Products.Where(b => !b.Discontinued))
+      {
+        Console.WriteLine($"{item.ProductName}");
+      }
+    }
+    else
+    {
+      if(choice != "Y"){logger.Error("Input not recognized. Including discontinued Products.");}
+      foreach (var item in db.Products)
+      {
+        if (item.Discontinued)
+        {
+          Console.ForegroundColor = ConsoleColor.DarkRed;
+          Console.WriteLine($"{item.ProductName}");
+          Console.ForegroundColor = ConsoleColor.White;
+        }
+        else
+        {
+          Console.WriteLine($"{item.ProductName}");
+        }
+      }
+    }
   }
   else if (choice == "8")
   {
