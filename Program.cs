@@ -71,7 +71,8 @@ do
       else
       {
         logger.Info("Validation passed");
-        // TODO: save category to db
+        //db.Categories.Add(category);
+        //db.SaveChanges();
       }
     }
     if (!isValid)
@@ -119,7 +120,79 @@ do
   }
   else if (choice == "5")
   {
-    //add product
+    var db = new DataContext();
+    Product product = new();
+    Console.WriteLine("Enter the new product's name.");
+    product.ProductName = Console.ReadLine()!;
+
+    Console.WriteLine("Enter the new product's supplier by ID.");
+    Console.WriteLine("Our suppliers are as follows:");
+    Console.ForegroundColor = ConsoleColor.DarkRed;
+    foreach (var item in db.Suppliers)
+    {
+      Console.WriteLine($"{item.SupplierId}) {item.CompanyName}");
+    }
+    Console.ForegroundColor = ConsoleColor.White;
+    product.SupplierId = int.Parse(Console.ReadLine()!);
+
+    Console.WriteLine("Enter the new product's category by ID.");
+    Console.WriteLine("Our categories are as follows:");
+    Console.ForegroundColor = ConsoleColor.DarkRed;
+    foreach (var item in db.Categories)
+    {
+      Console.WriteLine($"{item.CategoryId}) {item.CategoryName}");
+    }
+    Console.ForegroundColor = ConsoleColor.White;
+    product.CategoryId = int.Parse(Console.ReadLine()!);
+
+    Console.WriteLine("What is the quantity provided per unit?");
+    product.QuantityPerUnit = Console.ReadLine()!;
+    Console.WriteLine("What is the product's unit price?");
+    product.UnitPrice = decimal.Parse(Console.ReadLine()!);
+    Console.WriteLine("How many units are currently supplied?");
+    product.UnitsInStock = short.Parse(Console.ReadLine()!);
+
+    ValidationContext context = new ValidationContext(product, null, null);
+    List<ValidationResult> results = new List<ValidationResult>();
+    var isValid = Validator.TryValidateObject(product, context, results, true);
+    if (isValid)
+    {
+      // check for unique name and existing foreign keys
+      if (db.Products.Any(c => c.ProductName == product.ProductName)||
+      !db.Categories.Any(c => c.CategoryId == product.CategoryId)||
+      !db.Suppliers.Any(c => c.SupplierId == product.SupplierId))
+      {
+        // generate validation error
+        isValid = false;
+        if(db.Products.Any(c => c.ProductName == product.ProductName))
+        {
+          results.Add(new ValidationResult("Name exists", ["ProductName"]));
+        }
+        if(!db.Categories.Any(c => c.CategoryId == product.CategoryId))
+        {
+          results.Add(new ValidationResult("Category not found!", ["CategoryId"]));
+        }
+        if(!db.Suppliers.Any(c => c.SupplierId == product.SupplierId))
+        {
+          results.Add(new ValidationResult("Supplier not found!", ["SupplierId"]));
+        }
+        
+      }
+      else
+      {
+        logger.Info("Validation passed");
+        //db.Products.Add(product);
+        //db.SaveChanges();
+      }
+    }
+    if (!isValid)
+    {
+      foreach (var result in results)
+      {
+        logger.Error($"{result.MemberNames.First()} : {result.ErrorMessage}");
+      }
+    }
+
   }
   else if (choice == "6")
   {
