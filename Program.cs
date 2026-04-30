@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using NorthwindConsole.Model;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.IdentityModel.Tokens;
 string path = Directory.GetCurrentDirectory() + "//nlog.config";
 
 // create instance of Logger
@@ -180,8 +181,8 @@ do
       }
       else
       {
-        logger.Info("Validation passed");
         //db.Products.Add(product);
+        logger.Info("Product added at id "+product.ProductId);
         //db.SaveChanges();
       }
     }
@@ -196,7 +197,80 @@ do
   }
   else if (choice == "6")
   {
-    //edit product
+    var db = new DataContext();
+    Console.WriteLine("Enter the ID of the Product you would like to edit.");
+    String? productId = Console.ReadLine();
+    int.TryParse(productId, out int intProductId);
+    if (db.Products.Any(c => c.ProductId == intProductId))
+    {
+      Product product = db.Products.First(p => p.ProductId == intProductId);
+      String newValue;
+      Console.WriteLine("If you leave a field blank, the field will be kept the same.");
+      Console.WriteLine("Would you like to change the product's name? Current Name:"+product.ProductName);
+      newValue = Console.ReadLine()!;
+      if(!newValue.IsNullOrEmpty()){ product.ProductName = newValue; }
+
+      Console.WriteLine("Enter a CategoryId to chagne the product's category.");
+      Console.WriteLine("Our categories are as follows:");
+      Console.ForegroundColor = ConsoleColor.DarkRed;
+      foreach (var item in db.Categories)
+      {
+        Console.WriteLine($"{item.CategoryId}) {item.CategoryName}");
+      }
+      Console.ForegroundColor = ConsoleColor.White;
+      Console.WriteLine("The current category is "+product.CategoryId);
+      newValue = Console.ReadLine()!;
+      if(!newValue.IsNullOrEmpty()){ product.CategoryId = int.Parse(newValue); }
+
+      Console.WriteLine("What is the new quantity provided per unit? Current value:"+product.QuantityPerUnit);
+      newValue = Console.ReadLine()!;
+      if(!newValue.IsNullOrEmpty()){ product.QuantityPerUnit = newValue; }
+      Console.WriteLine("What is the product's new unit price? Current price: "+product.UnitPrice);
+      newValue = Console.ReadLine()!;
+      if(!newValue.IsNullOrEmpty()){ product.UnitPrice = decimal.Parse(newValue); }
+      Console.WriteLine("How many units are currently supplied? Current value:"+product.UnitsInStock);
+      newValue = Console.ReadLine()!;
+      if(!newValue.IsNullOrEmpty()){ product.UnitsInStock = short.Parse(newValue); }
+      Console.WriteLine("Would you like to discontinue the product? Type anything if yes, Hit enter if no.");
+      newValue = Console.ReadLine()!;
+      if(!newValue.IsNullOrEmpty()){ product.Discontinued = Boolean.Parse(newValue); }
+
+      ValidationContext context = new ValidationContext(product, null, null);
+      List<ValidationResult> results = new List<ValidationResult>();
+      var isValid = Validator.TryValidateObject(product, context, results, true);
+      if (isValid)
+      {
+        // check for unique name and existing foreign keys
+        if (db.Products.Any(c => c.ProductName == product.ProductName && c.ProductId != product.ProductId)||
+        !db.Categories.Any(c => c.CategoryId == product.CategoryId))
+        {
+          // generate validation error
+          isValid = false;
+          if(db.Products.Any(c => c.ProductName == product.ProductName))
+          {
+            results.Add(new ValidationResult("Another product has this name!", ["ProductName"]));
+          }
+          if(!db.Categories.Any(c => c.CategoryId == product.CategoryId))
+          {
+            results.Add(new ValidationResult("Category not found!", ["CategoryId"]));
+          }
+          
+        }
+        else
+        {
+          logger.Info($"Product at ID {product.ProductId} Sucsessfully Edited.");
+          //db.SaveChanges();
+        }
+      }
+      if (!isValid)
+      {
+        foreach (var result in results)
+        {
+          logger.Error($"{result.MemberNames.First()} : {result.ErrorMessage}");
+        }
+      }
+    }
+    else{logger.Error("Product not found at Id "+productId);}
   }
   else if (choice == "7")
   {
@@ -205,7 +279,7 @@ do
     choice = Console.ReadLine();
     if (choice == "N")
     {
-      foreach (var item in db.Products.Where(b => !b.Discontinued))
+      foreach (var item in db.Products.Where(p => !p.Discontinued))
       {
         Console.WriteLine($"{item.ProductName}");
       }
