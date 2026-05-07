@@ -17,12 +17,14 @@ do
   Console.WriteLine("c1) Display categories");
   Console.WriteLine("c2) Add category");
   Console.WriteLine("c3) Edit category");
+  Console.WriteLine("c4) Delete category");
   Console.WriteLine("c5) Display Category and related products");
   Console.WriteLine("c6) Display all Categories and their related products");
   Console.WriteLine("p1) Display all products");
   Console.WriteLine("p2) Display product information");
   Console.WriteLine("p3) Add product");
   Console.WriteLine("p4) Edit product");
+  Console.WriteLine("p5) Delete product");
   Console.WriteLine("Enter to quit");
   string? choice = Console.ReadLine();
   Console.Clear();
@@ -134,6 +136,10 @@ do
       }
     }
     else{logger.Error("Category not found at Id "+categoryId);}
+  }
+  else if (choice == "c4")
+  {
+    //delete category
   }
   else if (choice == "c5")
   {
@@ -374,6 +380,10 @@ do
       }
     }
     else{logger.Error("Product not found at Id "+productId);}
+  }
+  else if (choice == "p5")
+  {
+    //delete product
   }
   else if (String.IsNullOrEmpty(choice))
   {
