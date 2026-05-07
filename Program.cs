@@ -14,20 +14,22 @@ logger.Info("Program started");
 
 do
 {
-  Console.WriteLine("1) Display categories");
-  Console.WriteLine("2) Add category");
-  Console.WriteLine("3) Display Category and related products");
-  Console.WriteLine("4) Display all Categories and their related products");
-  Console.WriteLine("5) Add product");
-  Console.WriteLine("6) Edit product");
-  Console.WriteLine("7) Display all products");
-  Console.WriteLine("8) Display product information");
+  Console.WriteLine("c1) Display categories");
+  Console.WriteLine("c2) Display Category Description");
+  Console.WriteLine("c3) Add category");
+  Console.WriteLine("c4) Edit category");
+  Console.WriteLine("c6) Display Category and related products");
+  Console.WriteLine("c7) Display all Categories and their related products");
+  Console.WriteLine("p1) Display all products");
+  Console.WriteLine("p2) Display product information");
+  Console.WriteLine("p3) Add product");
+  Console.WriteLine("p4) Edit product");
   Console.WriteLine("Enter to quit");
   string? choice = Console.ReadLine();
   Console.Clear();
   logger.Info("Option {choice} selected", choice);
 
-  if (choice == "1")
+  if (choice == "c1")
   {
     // display categories
     var configuration = new ConfigurationBuilder()
@@ -47,7 +49,11 @@ do
     }
     Console.ForegroundColor = ConsoleColor.White;
   }
-  else if (choice == "2")
+  else if (choice == "c2")
+  {
+    //get category id, display that category
+  }
+  else if (choice == "c3")
   {
     // Add category
     Category category = new();
@@ -84,7 +90,11 @@ do
       }
     }
   }
-  else if (choice == "3")
+  else if (choice == "c4")
+  {
+    //edit category
+  }
+  else if (choice == "c6")
   {
     var db = new DataContext();
     var query = db.Categories.OrderBy(p => p.CategoryId);
@@ -106,7 +116,7 @@ do
       Console.WriteLine($"\t{p.ProductName}");
     }
   }
-  else if (choice == "4")
+  else if (choice == "c7")
   {
     var db = new DataContext();
     var query = db.Categories.Include("Products").OrderBy(p => p.CategoryId);
@@ -119,7 +129,59 @@ do
       }
     }
   }
-  else if (choice == "5")
+  else if (choice == "p1")
+  {
+    var db = new DataContext();
+    Console.WriteLine("Would you like to include discontinued Products? Y/N");
+    choice = Console.ReadLine();
+    if (choice == "N")
+    {
+      foreach (var item in db.Products.Where(p => !p.Discontinued))
+      {
+        Console.WriteLine($"{item.ProductName}");
+      }
+    }
+    else
+    {
+      if(choice != "Y"){logger.Error("Input not recognized. Including discontinued Products.");}
+      foreach (var item in db.Products)
+      {
+        if (item.Discontinued)
+        {
+          Console.ForegroundColor = ConsoleColor.DarkRed;
+          Console.WriteLine($"{item.ProductName}");
+          Console.ForegroundColor = ConsoleColor.White;
+        }
+        else
+        {
+          Console.WriteLine($"{item.ProductName}");
+        }
+      }
+    }
+  }
+  else if (choice == "p2")
+  {
+    var db = new DataContext();
+    Console.WriteLine("Enter the ID of the Product you would like to view.");
+    String? productId = Console.ReadLine();
+    int.TryParse(productId, out int intProductId);
+    if (db.Products.Any(c => c.ProductId == intProductId))
+    {
+      Product product = db.Products.First(p => p.ProductId==intProductId);
+      Console.WriteLine(product.ProductName);
+      Console.WriteLine("ID: "+product.ProductId);
+      Console.WriteLine("Supplier: "+db.Suppliers.First(s => s.SupplierId==product.SupplierId).CompanyName+" (ID "+product.SupplierId+")");
+      Console.WriteLine("Category: "+db.Categories.First(s => s.CategoryId==product.CategoryId).CategoryName+" (ID "+product.CategoryId+")");
+      Console.WriteLine("Qunatity Per Unit: "+product.QuantityPerUnit);
+      Console.WriteLine("Unit Price: "+product.UnitPrice);
+      Console.WriteLine("Units in Stock: "+product.UnitsInStock);
+      Console.WriteLine("Units on Order: "+product.UnitsOnOrder);
+      Console.WriteLine("Reorder Level: "+product.ReorderLevel);
+      Console.WriteLine("Discontinued: "+product.Discontinued);
+    }
+    else {logger.Error("Product not found at Id "+productId);}
+  }
+  else if (choice == "p3")
   {
     var db = new DataContext();
     Product product = new();
@@ -195,7 +257,7 @@ do
     }
 
   }
-  else if (choice == "6")
+  else if (choice == "p4")
   {
     var db = new DataContext();
     Console.WriteLine("Enter the ID of the Product you would like to edit.");
@@ -271,58 +333,6 @@ do
       }
     }
     else{logger.Error("Product not found at Id "+productId);}
-  }
-  else if (choice == "7")
-  {
-    var db = new DataContext();
-    Console.WriteLine("Would you like to include discontinued Products? Y/N");
-    choice = Console.ReadLine();
-    if (choice == "N")
-    {
-      foreach (var item in db.Products.Where(p => !p.Discontinued))
-      {
-        Console.WriteLine($"{item.ProductName}");
-      }
-    }
-    else
-    {
-      if(choice != "Y"){logger.Error("Input not recognized. Including discontinued Products.");}
-      foreach (var item in db.Products)
-      {
-        if (item.Discontinued)
-        {
-          Console.ForegroundColor = ConsoleColor.DarkRed;
-          Console.WriteLine($"{item.ProductName}");
-          Console.ForegroundColor = ConsoleColor.White;
-        }
-        else
-        {
-          Console.WriteLine($"{item.ProductName}");
-        }
-      }
-    }
-  }
-  else if (choice == "8")
-  {
-    var db = new DataContext();
-    Console.WriteLine("Enter the ID of the Product you would like to view.");
-    String? productId = Console.ReadLine();
-    int.TryParse(productId, out int intProductId);
-    if (db.Products.Any(c => c.ProductId == intProductId))
-    {
-      Product product = db.Products.First(p => p.ProductId==intProductId);
-      Console.WriteLine(product.ProductName);
-      Console.WriteLine("ID: "+product.ProductId);
-      Console.WriteLine("Supplier: "+db.Suppliers.First(s => s.SupplierId==product.SupplierId).CompanyName+" (ID "+product.SupplierId+")");
-      Console.WriteLine("Category: "+db.Categories.First(s => s.CategoryId==product.CategoryId).CategoryName+" (ID "+product.CategoryId+")");
-      Console.WriteLine("Qunatity Per Unit: "+product.QuantityPerUnit);
-      Console.WriteLine("Unit Price: "+product.UnitPrice);
-      Console.WriteLine("Units in Stock: "+product.UnitsInStock);
-      Console.WriteLine("Units on Order: "+product.UnitsOnOrder);
-      Console.WriteLine("Reorder Level: "+product.ReorderLevel);
-      Console.WriteLine("Discontinued: "+product.Discontinued);
-    }
-    else {logger.Error("Product not found at Id "+productId);}
   }
   else if (String.IsNullOrEmpty(choice))
   {
