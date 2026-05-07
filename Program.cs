@@ -139,7 +139,35 @@ do
   }
   else if (choice == "c4")
   {
-    //delete category
+    var db = new DataContext();
+    Console.WriteLine("Enter the ID of the Category you would like to delete.");
+    String? categoryId = Console.ReadLine();
+    int.TryParse(categoryId, out int intCategoryId);
+    if (db.Categories.Any(c => c.CategoryId == intCategoryId))
+    {
+      if (db.Products.Any(c => c.CategoryId == intCategoryId))
+      {
+        Console.WriteLine("This category has corresponding products. If you delete this category, these products will be ??? \nProceed Anyway? Y/N");
+        choice = Console.ReadLine();
+        if (choice == "Y")
+        {
+          //account for orphans
+          //delete category
+        }
+        else
+        {
+          if (choice != "N"){logger.Error("Input not recognized.");}
+          logger.Info("Deletion aborted.");
+        }
+      }
+      else
+      {
+        logger.Info($"Category {categoryId} has no related products. Safely deleting.");
+        db.Categories.Remove(db.Categories.First(c => c.CategoryId == intCategoryId));
+        db.SaveChanges();
+      }
+    }
+    else{logger.Error("Category not found at Id "+categoryId);}
   }
   else if (choice == "c5")
   {
@@ -383,7 +411,38 @@ do
   }
   else if (choice == "p5")
   {
-    //delete product
+    var db = new DataContext();
+    Console.WriteLine("Enter the ID of the Product you would like to delete.");
+    String? productId = Console.ReadLine();
+    int.TryParse(productId, out int intProductId);
+    if (db.Products.Any(c => c.ProductId == intProductId))
+    {
+      if(db.OrderDetails.Any(od => od.ProductId == intProductId)){Console.WriteLine("This product has been ordered before. Deleting it will remove these orders!");}
+      if(db.Products.First(c => c.ProductId == intProductId).UnitsInStock!=0){Console.WriteLine("We still have units in stock. Deleting this product will remove them from the database!");}
+      if(db.Products.First(c => c.ProductId == intProductId).UnitsOnOrder!=0){Console.WriteLine("This product is in an active order! Deleting it will cancel this order!");}
+      Console.WriteLine("You may have wanted to discontinue the product instead.");
+      Console.WriteLine("1) Abort Deletion");
+      Console.WriteLine("2) Discontinue Product instead");
+      Console.WriteLine("3) Proceed with Deletion");
+      choice = Console.ReadLine();
+      if (choice == "2")
+      {
+        logger.Info($"Product {productId} has been discontinued.");
+        db.Products.First(c => c.ProductId == intProductId).Discontinued = true;
+        db.SaveChanges();
+      }
+      else if (choice == "3")
+      {
+        //account for orphans
+        //delete product
+      }
+      else
+      {
+        if(choice != "1"){logger.Error("Input not recognized.");}
+        logger.Info("Deletion aborted.");
+      }
+    }
+    else{logger.Error("Product not found at Id "+productId);}
   }
   else if (String.IsNullOrEmpty(choice))
   {
