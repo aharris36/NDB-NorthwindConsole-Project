@@ -152,7 +152,7 @@ do
     logger.Info($"CategoryId {id} selected");
     Category category = db.Categories.Include("Products").FirstOrDefault(c => c.CategoryId == id)!;
     Console.WriteLine($"{category.CategoryName} - {category.Description}");
-    foreach (Product p in category.Products)
+    foreach (Product p in category.Products.Where(p => !p.Discontinued))
     {
       Console.WriteLine($"\t{p.ProductName}");
     }
@@ -164,7 +164,7 @@ do
     foreach (var item in query)
     {
       Console.WriteLine($"{item.CategoryName}");
-      foreach (Product p in item.Products)
+      foreach (Product p in item.Products.Where(p => !p.Discontinued))
       {
         Console.WriteLine($"\t{p.ProductName}");
       }
