@@ -71,9 +71,9 @@ do
       }
       else
       {
-        logger.Info("Validation passed");
-        //db.Categories.Add(category);
-        //db.SaveChanges();
+        db.Categories.Add(category);
+        logger.Info("Category added at id "+category.CategoryId);
+        db.SaveChanges();
       }
     }
     if (!isValid)
@@ -181,9 +181,9 @@ do
       }
       else
       {
-        //db.Products.Add(product);
+        db.Products.Add(product);
         logger.Info("Product added at id "+product.ProductId);
-        //db.SaveChanges();
+        db.SaveChanges();
       }
     }
     if (!isValid)
@@ -258,8 +258,8 @@ do
         }
         else
         {
-          logger.Info($"Product at ID {product.ProductId} Sucsessfully Edited.");
-          //db.SaveChanges();
+          logger.Info($"Product at ID {product.ProductId} Successfully Edited.");
+          db.SaveChanges();
         }
       }
       if (!isValid)
