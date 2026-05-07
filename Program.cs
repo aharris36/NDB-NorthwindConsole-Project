@@ -304,7 +304,25 @@ do
   }
   else if (choice == "8")
   {
-    //display all fields for select product.
+    var db = new DataContext();
+    Console.WriteLine("Enter the ID of the Product you would like to view.");
+    String? productId = Console.ReadLine();
+    int.TryParse(productId, out int intProductId);
+    if (db.Products.Any(c => c.ProductId == intProductId))
+    {
+      Product product = db.Products.First(p => p.ProductId==intProductId);
+      Console.WriteLine(product.ProductName);
+      Console.WriteLine("ID: "+product.ProductId);
+      Console.WriteLine("Supplier: "+db.Suppliers.First(s => s.SupplierId==product.SupplierId).CompanyName+" (ID "+product.SupplierId+")");
+      Console.WriteLine("Category: "+db.Categories.First(s => s.CategoryId==product.CategoryId).CategoryName+" (ID "+product.CategoryId+")");
+      Console.WriteLine("Qunatity Per Unit: "+product.QuantityPerUnit);
+      Console.WriteLine("Unit Price: "+product.UnitPrice);
+      Console.WriteLine("Units in Stock: "+product.UnitsInStock);
+      Console.WriteLine("Units on Order: "+product.UnitsOnOrder);
+      Console.WriteLine("Reorder Level: "+product.ReorderLevel);
+      Console.WriteLine("Discontinued: "+product.Discontinued);
+    }
+    else {logger.Error("Product not found at Id "+productId);}
   }
   else if (String.IsNullOrEmpty(choice))
   {
