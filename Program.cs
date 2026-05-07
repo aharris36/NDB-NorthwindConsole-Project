@@ -15,11 +15,10 @@ logger.Info("Program started");
 do
 {
   Console.WriteLine("c1) Display categories");
-  Console.WriteLine("c2) Display Category Description");
-  Console.WriteLine("c3) Add category");
-  Console.WriteLine("c4) Edit category");
-  Console.WriteLine("c6) Display Category and related products");
-  Console.WriteLine("c7) Display all Categories and their related products");
+  Console.WriteLine("c2) Add category");
+  Console.WriteLine("c3) Edit category");
+  Console.WriteLine("c5) Display Category and related products");
+  Console.WriteLine("c6) Display all Categories and their related products");
   Console.WriteLine("p1) Display all products");
   Console.WriteLine("p2) Display product information");
   Console.WriteLine("p3) Add product");
@@ -50,10 +49,6 @@ do
     Console.ForegroundColor = ConsoleColor.White;
   }
   else if (choice == "c2")
-  {
-    //get category id, display that category
-  }
-  else if (choice == "c3")
   {
     // Add category
     Category category = new();
@@ -90,11 +85,57 @@ do
       }
     }
   }
-  else if (choice == "c4")
+  else if (choice == "c3")
   {
-    //edit category
+    var db = new DataContext();
+    Console.WriteLine("Enter the ID of the Category you would like to edit.");
+    String? categoryId = Console.ReadLine();
+    int.TryParse(categoryId, out int intCategoryId);
+    if (db.Categories.Any(c => c.CategoryId == intCategoryId))
+    {
+      Category category = db.Categories.First(c => c.CategoryId == intCategoryId);
+      String newValue;
+      Console.WriteLine("If you leave a field blank, the field will be kept the same.");
+
+      Console.WriteLine("Would you like to change the category's name? Current Name:"+category.CategoryName);
+      newValue = Console.ReadLine()!;
+      if(!newValue.IsNullOrEmpty()){ category.CategoryName = newValue; }
+      Console.WriteLine("Would you like to change the category's description? Current Desc:"+category.Description);
+      newValue = Console.ReadLine()!;
+      if(!newValue.IsNullOrEmpty()){ category.Description = newValue; }
+
+      ValidationContext context = new ValidationContext(category, null, null);
+      List<ValidationResult> results = new List<ValidationResult>();
+      var isValid = Validator.TryValidateObject(category, context, results, true);
+      if (isValid)
+      {
+        // check for unique name
+        if (db.Categories.Any(c => c.CategoryName == category.CategoryName && c.CategoryId != category.CategoryId))
+        {
+          // generate validation error
+          isValid = false;
+          if(db.Categories.Any(c => c.CategoryName == category.CategoryName))
+          {
+            results.Add(new ValidationResult("Another category has this name!", ["CategoryName"]));
+          }
+        }
+        else
+        {
+          logger.Info($"Category at ID {category.CategoryId} Successfully Edited.");
+          db.SaveChanges();
+        }
+      }
+      if (!isValid)
+      {
+        foreach (var result in results)
+        {
+          logger.Error($"{result.MemberNames.First()} : {result.ErrorMessage}");
+        }
+      }
+    }
+    else{logger.Error("Category not found at Id "+categoryId);}
   }
-  else if (choice == "c6")
+  else if (choice == "c5")
   {
     var db = new DataContext();
     var query = db.Categories.OrderBy(p => p.CategoryId);
@@ -116,7 +157,7 @@ do
       Console.WriteLine($"\t{p.ProductName}");
     }
   }
-  else if (choice == "c7")
+  else if (choice == "c6")
   {
     var db = new DataContext();
     var query = db.Categories.Include("Products").OrderBy(p => p.CategoryId);
