@@ -158,11 +158,13 @@ do
           List<Product> relatedProducts = [.. db.Products.Where(c => c.CategoryId == intCategoryId)];
           foreach (Product product in relatedProducts)
           {
-            deleteRelatedOrders(product);
+            deleteRelatedOrders(product, db);
+            db.Products.Remove(product);
+            logger.Info($"Related Product at ID {product.ProductId} deleted.");
           }
           //delete category
           db.Categories.Remove(db.Categories.First(c => c.CategoryId == intCategoryId));
-          //db.SaveChanges();
+          db.SaveChanges();
           logger.Info($"Category at ID {intCategoryId} deleted.");
         }
         else
@@ -445,7 +447,7 @@ do
       else if (choice == "3")
       {
         //account for orphans (orderdetails > possibly related orders)
-        deleteRelatedOrders(db.Products.First(c => c.ProductId == intProductId));
+        deleteRelatedOrders(db.Products.First(c => c.ProductId == intProductId), db);
         logger.Info($"All related orders have been deleted.");
         //delete product
         db.Products.Remove(db.Products.First(c => c.ProductId == intProductId));
@@ -474,12 +476,35 @@ do
 logger.Info("Program ended");
 
 
-static void deleteRelatedOrders(Product product)
+static void deleteRelatedOrders(Product product, DataContext db)
 {
   //collect orderdetails
+  List<OrderDetail> relatedOrderDetails = [.. db.OrderDetails.Where(c => c.ProductId == product.ProductId)];
   //collect orders
+  List<Order> relatedOrders = new List<Order>();
+  foreach (OrderDetail orderDetail in relatedOrderDetails)
+  {
+    foreach(Order order in db.Orders.Where(c => c.OrderId == orderDetail.OrderId))
+    {
+      relatedOrders.Add(order);
+    }
+  }
   //collect remaining orderdetails
-  
-  
-  
+  foreach(Order order in relatedOrders)
+  {
+    foreach (OrderDetail orderDetail in db.OrderDetails.Where(c => c.OrderId == order.OrderId))
+    {
+      relatedOrderDetails.Add(orderDetail);
+    }
+  }
+  //delete orderdetails
+  foreach(OrderDetail orderDetail in relatedOrderDetails)
+  {
+    db.OrderDetails.Remove(orderDetail);
+  }
+  //delete orders
+  foreach(Order order in relatedOrders)
+  {
+    db.Orders.Remove(order);
+  }
 }
