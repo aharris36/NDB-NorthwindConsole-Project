@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using NorthwindConsole.Model;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.IdentityModel.Tokens;
+using System.Net;
+using NLog.LayoutRenderers;
 string path = Directory.GetCurrentDirectory() + "//nlog.config";
 
 // create instance of Logger
@@ -147,12 +149,21 @@ do
     {
       if (db.Products.Any(c => c.CategoryId == intCategoryId))
       {
-        Console.WriteLine("This category has corresponding products. If you delete this category, these products will be ??? \nProceed Anyway? Y/N");
+        Console.WriteLine("This category has corresponding products. If you delete this category, these products will be deleted.");
+        Console.WriteLine("This will also delete any associated orders. Proceed Anyway? Y/N");
         choice = Console.ReadLine();
         if (choice == "Y")
         {
-          //account for orphans
+          //account for orphans (related products)
+          List<Product> relatedProducts = [.. db.Products.Where(c => c.CategoryId == intCategoryId)];
+          foreach (Product product in relatedProducts)
+          {
+            deleteRelatedOrders(product);
+          }
           //delete category
+          db.Categories.Remove(db.Categories.First(c => c.CategoryId == intCategoryId));
+          //db.SaveChanges();
+          logger.Info($"Category at ID {intCategoryId} deleted.");
         }
         else
         {
@@ -433,8 +444,13 @@ do
       }
       else if (choice == "3")
       {
-        //account for orphans
+        //account for orphans (orderdetails > possibly related orders)
+        deleteRelatedOrders(db.Products.First(c => c.ProductId == intProductId));
+        logger.Info($"All related orders have been deleted.");
         //delete product
+        db.Products.Remove(db.Products.First(c => c.ProductId == intProductId));
+        logger.Info($"Product at {intProductId} deleted.");
+        db.SaveChanges();
       }
       else
       {
@@ -456,3 +472,14 @@ do
 } while (true);
 
 logger.Info("Program ended");
+
+
+static void deleteRelatedOrders(Product product)
+{
+  //collect orderdetails
+  //collect orders
+  //collect remaining orderdetails
+  
+  
+  
+}
